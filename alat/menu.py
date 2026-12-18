@@ -263,7 +263,9 @@ def aksi_bantuan():
   3. Menu 2  : salin perintah kerja, lalu tempel ke program AI Anda.
   4. Program AI mengaudit draft, lalu memberi TUGAS OPERATOR: pindai draft di
      zerogpt.com dan laporkan angkanya. Di bawah 10% AI, draft cukup dirapikan;
-     10% atau lebih, draft ditulis ulang dan dipindai sekali lagi.
+     10% atau lebih, draft ditulis ulang dan dipindai sekali lagi. Pada artikel
+     final yang sudah lolos gerbang, operator juga memindai versi teksnya di
+     JustDone Plagiarism dan melaporkan persentase serta sumber yang ditandai.
   5. Menu 4  : periksa hasilnya. Targetnya LULUS.
   6. Hasil akhir: berkas '... - Humanized.txt' di folder bulan klien.
 

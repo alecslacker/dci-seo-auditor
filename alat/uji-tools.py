@@ -295,6 +295,47 @@ def uji_zerogpt(base):
         out[-120:].replace("\n", " | "))
 
 
+def uji_plagiat(base):
+    """siap-plagiat.py: payload JustDone Plagiarism bersih untuk operator, masukan buruk jelas."""
+    _, bulan = bikin_skenario(base)
+    skrip = ROOT / "alat" / "siap-plagiat.py"
+    art = bulan / "lulus - Humanized.txt"
+    art.write_text(artikel_lulus(), encoding="utf8")
+    kode, out = jalankan(skrip, art)
+    payload = bulan / "payload-plagiat.txt"
+    isi = payload.read_text(encoding="utf8") if payload.is_file() else ""
+    bagian = [b for b in isi.split("=====")]
+    cek("plagiat: payload dibuat", kode == 0 and isi != "", out[-60:].replace("\n", " | "))
+    cek("plagiat: payload tanpa tag HTML dan shortcode", "<" not in isi and "whatsapp" not in isi and "Alt text" not in isi)
+    cek("plagiat: tiap bagian maksimal 15000 karakter", all(len(b.strip()) <= 15000 for b in bagian),
+        "max=%d" % max((len(b.strip()) for b in bagian), default=0))
+    panjang = bulan / "panjang - Humanized.txt"
+    panjang.write_text("<p>" + ("Kalimat uji panjang untuk memecah payload menjadi dua bagian. " * 300) + "</p>\n[whatsapp_button id=\"9\"]", encoding="utf8")
+    kode, out = jalankan(skrip, panjang)
+    isi2 = (bulan / "payload-plagiat.txt").read_text(encoding="utf8")
+    cek("plagiat: artikel panjang dipecah BAGIAN 1/2", kode == 0 and "BAGIAN 1/2" in isi2 and "=====" in isi2, out[-60:].replace("\n", " | "))
+    draf_a, draf_b = bulan / "draf-a.txt", bulan / "draf-b.txt"
+    draf_a.write_text("<p>Isi draf pertama yang cukup untuk diuji.</p>", encoding="utf8")
+    draf_b.write_text("<p>Isi draf kedua yang berbeda dari yang pertama.</p>", encoding="utf8")
+    kode, out = jalankan(skrip, draf_a, draf_b)
+    isi3 = (bulan / "payload-plagiat.txt").read_text(encoding="utf8")
+    cek("plagiat: banyak artikel sekaligus, tiap bagian bertanda nama artikel",
+        kode == 0 and "ARTIKEL: draf-a" in isi3 and "ARTIKEL: draf-b" in isi3 and "=====" in isi3, out[:60].replace("\n", " | "))
+    kode, out = jalankan(skrip, draf_a, bulan / "tidak-ada.txt")
+    cek("plagiat: salah satu berkas tidak ada -> exit 2", kode == 2 and "tidak ada" in out, "exit=%d" % kode)
+    kode, out = jalankan(skrip, bulan / "tidak-ada.txt")
+    cek("plagiat: berkas tidak ada -> pesan jelas exit 2", kode == 2 and "tidak ada" in out and "Traceback" not in out, "exit=%d" % kode)
+    # Payload pendamping tidak boleh terbaca sebagai draft oleh cek-status.
+    kode, out = jalankan(ROOT / "alat" / "cek-status.py", bulan)
+    cek("plagiat: cek-status mengabaikan payload-plagiat", kode == 0 and "payload-plagiat" not in out, out[:80].replace("\n", " | "))
+    # Serah terima: output skrip harus memuat langkah bernomor untuk operator.
+    kode, out = jalankan(skrip, art)
+    cek("plagiat: blok TUGAS OPERATOR dengan langkah dan laporan",
+        kode == 0 and "TUGAS OPERATOR" in out and "justdone.com" in out
+        and "Plagiarisme" in out and "MENUNGGU OPERATOR" in out and "1." in out and "4." in out,
+        out[-120:].replace("\n", " | "))
+
+
 def uji_ai_api(base):
     """cek-ai-api.py: tiruan server lokal (tanpa jaringan nyata dan tanpa kunci asli)."""
     import http.server
@@ -577,6 +618,7 @@ def uji_inti():
         "31-34" in teks and "200 kata" in teks and "31-34" in agent and "200 words" in agent)
     cek("inti: batas 2 putaran perbaikan", "Maksimal 2 putaran" in teks)
     cek("inti: ZeroGPT oleh operator", "MENUNGGU OPERATOR" in teks and "TUGAS OPERATOR" in teks)
+    cek("inti: JustDone Plagiarisme oleh operator", "JustDone" in teks and "siap-plagiat.py" in teks)
     cek("inti: ditunjuk AGENTS.md, perintah, dan AGENT.md",
         all("aturan/INTI.md" in (ROOT / p).read_text(encoding="utf8") for p in ("AGENTS.md", "perintah/artikel.md", "AGENT.md")))
     # Semua perintah alat yang disebut INTI harus ada skripnya.
@@ -764,6 +806,8 @@ def main():
         uji_tanpa_meta(Path(d))
     with tempfile.TemporaryDirectory(prefix="uji-dci-zerogpt-") as d:
         uji_zerogpt(Path(d))
+    with tempfile.TemporaryDirectory(prefix="uji-dci-plagiat-") as d:
+        uji_plagiat(Path(d))
     with tempfile.TemporaryDirectory(prefix="uji-dci-aiapi-") as d:
         uji_ai_api(Path(d))
     with tempfile.TemporaryDirectory(prefix="uji-dci-lintas-") as d:

@@ -31,7 +31,7 @@ SUMBER = ROOT / "perintah" / "artikel.md"
 SKILLS = ROOT / "skills"      # skill ikut repo; disalin ke folder skill tiap agent
 NAMA = "artikel"
 DESKRIPSI = ("DCI SEO Auditor: kerjakan artikel SEO satu klien untuk satu bulan "
-             "(audit, humanize, cek ZeroGPT, laporan). Argumen: <nama perusahaan> <bulan> [tahun]")
+             "(audit, humanize, cek ZeroGPT dan plagiarisme, laporan). Argumen: <nama perusahaan> <bulan> [tahun]")
 
 # Tiap agent: folder command project (relatif ke root repo), folder command global (relatif ke
 # folder rumah), format kepala berkas, dan cara menyisipkan argumen.

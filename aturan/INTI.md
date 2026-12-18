@@ -17,6 +17,7 @@ Ini ringkasan satu halaman. Bila ada yang bertentangan, `AGENT.md` Section 11 me
 6. Gerbang: `python -I -X utf8 alat/cek-artikel.py "<artikel Humanized>"` (jalur 4a tambah `--tanpa-humanize`). Perbaiki semua baris FAIL sekaligus dalam satu kali edit, lalu jalankan ulang. Maksimal 2 putaran. Masih FAIL setelah itu: berhenti, lapor sisa FAIL ke operator.
    - Ejaan dicek SEKALI, di sini, bukan saat menulis. Selesai tulis, jangan baca ulang. Lihat baris WARN "kata di luar kamus": perbaiki yang salah ketik dalam edit yang sama dengan perbaikan FAIL, biarkan kata serapan atau istilah yang sah. WARN tidak membuat putaran baru.
 7. ZeroGPT FINAL: hanya jalur 4b (`siap-zerogpt.py "<artikel Humanized>"`; kolom ZeroGPT diganti `MENUNGGU OPERATOR (final)` sampai operator melapor). Jalur 4a: catat skor draf di kolom ZeroGPT dengan tambahan `(draf)`, operator boleh memindai ulang bila ingin. Salin blok TUGAS OPERATOR bila ada yang menunggu.
+   - Plagiarisme (semua jalur, setelah gerbang 0 FAIL): `python -I -X utf8 alat/siap-plagiat.py "<artikel Humanized>"`, catat `Plagiarisme: MENUNGGU OPERATOR` di blok laporan, salin blok TUGAS OPERATOR. Setelah operator melapor JustDone, tulis hasilnya apa adanya.
 8. Catat ledger (hash disalin dari keluaran `cek-status.py`; jalur 4a: Humanize `dilewati (draf <10%)`) dan blok laporan di `LAPORAN.md`.
 
 ## Cara menulis ulang (ini yang menentukan skor ZeroGPT)
@@ -48,5 +49,5 @@ Paragraf pertama minimal 200 kata. Keyword 31-34 kali (density 1,0-2,5%), di bod
 - Tulis berkas hasil sekali. Setelah FAIL, edit bagian yang gagal, jangan tulis ulang seluruh artikel.
 - Kerja cepat, tanpa berputar: tulis sekali, jalankan gerbang, perbaiki semua yang dilaporkan dalam satu edit, selesai. Jangan memeriksa ejaan atau membaca ulang artikel sebelum gerbang; skrip memeriksa semua kata. Protokol anti-typo untuk kode tidak berlaku pada isi artikel.
 - Jangan menyatakan lulus tanpa `0 FAIL` dari gerbang terbaru pada berkas terbaru.
-- Angka ZeroGPT hanya dari laporan operator. Belum ada: tulis `MENUNGGU OPERATOR`.
+- Angka ZeroGPT dan hasil JustDone hanya dari laporan operator. Belum ada: tulis `MENUNGGU OPERATOR`.
 - Ambang 10% adalah target praktis dari satu artikel uji (draf 3,72%, final 3,7%). Catat skor draf dan final di `LAPORAN.md` agar aturan ini bisa dievaluasi.

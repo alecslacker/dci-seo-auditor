@@ -10,7 +10,7 @@
 
 Tool ini dibuat untuk karyawan Duta Corpora Indonesia. Kata "operator" di dokumen ini berarti karyawan yang sedang menjalankan tool. Cara agent menyapa operator mengikuti `AGENTS.md` atau persona di komputer masing-masing, bukan file ini.
 
-Menghasilkan artikel SEO WordPress siap publish untuk klien yang menggunakan plugin **AI Puffer**. Alur lengkap: draft mentah dari AI model → audit terhadap rules → crosscheck ZeroGPT pada draf (operator) → draf di bawah 10% AI: humanize dilewati, perbaiki temuan audit saja; draf 10% atau lebih: parafrase/humanize (goal: lolos AI detector, human score 90%+) lalu ZeroGPT final → verifikasi RankMath 80–100 → final.
+Menghasilkan artikel SEO WordPress siap publish untuk klien yang menggunakan plugin **AI Puffer**. Alur lengkap: draft mentah dari AI model → audit terhadap rules → crosscheck ZeroGPT pada draf (operator) → draf di bawah 10% AI: humanize dilewati, perbaiki temuan audit saja; draf 10% atau lebih: parafrase/humanize (goal: lolos AI detector, human score 90%+) lalu ZeroGPT final → verifikasi RankMath 80–100 → cek plagiarisme JustDone (operator) → final.
 
 Template prompt di Section 11 sengaja **klien-global** (100% placeholder `{client_*}`). Data klien asli diisi dari `CLIENT.md` di folder klien (format di Section 3) — tidak pernah di-hardcode ke template maupun ke file ini.
 
@@ -29,6 +29,7 @@ Template prompt di Section 11 sengaja **klien-global** (100% placeholder `{clien
 ├── alat/pasang-perintah.py       ← memasang /artikel ke TRAE, ZCode, atau Claude Code di komputer ini
 ├── alat/cek-status.py            ← gerbang status: klasifikasi draft sebelum audit (Section 4)
 ├── alat/siap-zerogpt.py          ← siapkan payload ZeroGPT untuk operator (Section 6)
+├── alat/siap-plagiat.py          ← siapkan payload JustDone Plagiarism untuk operator (Section 6)
 ├── alat/cek-artikel.py           ← gerbang kualitas: Rank Math + format WP + Anti-Typo (Section 4)
 ├── alat/kamus-id.txt             ← kata dasar bahasa Indonesia (hunspell-id, LGPL-3.0; lisensi di kamus-id.LICENSE.txt)
 ├── alat/kamus-kata.txt           ← tambahan manual: nama, istilah, kata hasil tinjauan
@@ -152,8 +153,9 @@ Cek kata berjalan offline: kata di luar kamus (`alat/kamus-id.txt` + `alat/kamus
 Kode keluar `cek-artikel.py`: `0` tidak ada FAIL, `1` ada FAIL, `2` masukan tidak bisa diperiksa (berkas tidak ada, bukan UTF-8, keyword tidak terdeteksi, atau `CLIENT.md` belum diisi). Kode `2` bukan FAIL artikel: perbaiki masukannya, lalu jalankan ulang.
 Fakta Google/Rank Math yang menjadi dasar ambang ada di `FAKTA-SEO.md` — rujuk situ, jangan ingatan.
 
-### Tahap 5 — Crosscheck ZeroGPT + Final
+### Tahap 5 — Crosscheck ZeroGPT + Plagiarisme (JustDone) + Final
 Jalur humanize penuh: uji hasil ke ZeroGPT (protokol di Section 6). Jalur draf di bawah 10%: skor draf dari Tahap 2b sudah menjadi angka ZeroGPT, operator boleh memindai ulang bila ingin. Isi kolom ZeroGPT di ledger (mis. `3,72% AI`) dan blok laporan di `LAPORAN.md` folder bulan klien (Section 7), baru klaim final.
+Setelah gerbang Tahap 4 lulus 0 FAIL, siapkan juga payload plagiarisme untuk operator: `python3 -I -X utf8 alat/siap-plagiat.py "<artikel Humanized>"` (payload-plagiat.txt). Tulis `Plagiarisme: MENUNGGU OPERATOR` di blok laporan sampai operator melapor hasil JustDone Plagiarism. Artikel belum final sebelum angka ZeroGPT dan hasil JustDone masuk (atau operator menyatakan tidak tersedia).
 
 ## 5. Checklist Audit
 
@@ -187,26 +189,34 @@ Checklist ini rujukan aturan, bukan daftar yang dicentang agent satu per satu. S
   dalam blok kontak menjadi `<br />` (dilakukan WordPress), tanpa komentar blok Gutenberg `<!-- wp:… -->`
   agar wpautop tidak dimatikan (lihat FAKTA-SEO.md bagian WordPress).
 
-## 6. Protokol Crosscheck — ZeroGPT (Tahap 5, DILAKUKAN OPERATOR/ MANUSIA)
+## 6. Protokol Crosscheck — ZeroGPT + JustDone Plagiarism (Tahap 5, DILAKUKAN OPERATOR/ MANUSIA)
 
-ZeroGPT adalah **satu-satunya** gate detector eksternal. Keputusan pemilik project 2026-11-21: **pemindaian ZeroGPT dikerjakan oleh operator (manusia), bukan oleh agent.** Tugas agent hanya menyiapkan bahan dan mencatat hasil.
+ZeroGPT adalah **satu-satunya** gate AI detector eksternal; JustDone Plagiarism adalah gate plagiarisme eksternal. Keputusan pemilik project 2026-11-21: **pemindaian keduanya dikerjakan oleh operator (manusia), bukan oleh agent.** Tugas agent hanya menyiapkan bahan dan mencatat hasil.
 
 Pembagian tugas:
-- **Agent menyiapkan:** berkas `payload-zerogpt.txt` di folder bulan klien (lihat prosedur butir 1), lalu menyerahkannya dalam laporan.
-- **Operator (manusia) memindai:** membuka https://www.zerogpt.com/, menempel isi payload, klik "Detect Text", membaca hasilnya.
-- **Operator melaporkan kembali:** verdict dan angka AI % (dan bagian bila dipecah). Agent mencatatnya ke ledger dan `LAPORAN.md` apa adanya. Angka yang tidak pernah dilaporkan operator tidak boleh dikarang atau ditebak.
+- **Agent menyiapkan:** berkas `payload-zerogpt.txt` dan `payload-plagiat.txt` di folder bulan klien (lihat prosedur), lalu menyerahkannya dalam laporan.
+- **Operator (manusia) memindai:** membuka ZeroGPT untuk % AI dan https://justdone.com/plagiarism-checker (akun JustDone operator) untuk kemiripan/plagiarisme.
+- **Operator melaporkan kembali:** verdict dan angka AI % (ZeroGPT) serta persentase dan sumber yang ditandai (JustDone). Agent mencatatnya apa adanya di ledger (ZeroGPT) dan `LAPORAN.md` (keduanya). Angka yang tidak pernah dilaporkan operator tidak boleh dikarang atau ditebak.
 
 | Tool | URL | Yang dicek | Target |
 |---|---|---|---|
 | ZeroGPT | https://www.zerogpt.com/ | % AI (paste teks) | Verdict **"Your Text is Human written"**; AI % serendah mungkin (target praktis di bawah 10%) |
+| JustDone Plagiarism | https://justdone.com/plagiarism-checker | kemiripan/plagiarisme (%) dan sumber yang ditandai | Tidak ada bagian yang ditandai (idealnya 0% mirip); angka dilaporkan apa adanya |
 
-Prosedur:
+### A. ZeroGPT (AI detector)
 1. **Agent:** jalankan `python3 -I -X utf8 alat/siap-zerogpt.py "<draf atau artikel Humanized>" ["<berkas lain>" ...]` (draf pada Tahap 2b, hasil humanize pada Tahap 5; payload satu folder ditimpa tiap dijalankan). Skrip men-strip HTML, membuang blok editor/boilerplate, membatasi 15.000 karakter per bagian (batas gratis ZeroGPT), dan menyimpan `payload-zerogpt.txt` di folder artikel (dipecah BAGIAN 1/2 bila artikel panjang).
 2. **Operator:** tempel isi payload ke kolom teks, klik **"Detect Text"**, tunggu hasil (bisa lebih dari 15 detik), lalu sampaikan verdict dan angkanya ke agent.
 3. Jika verdict AI: revisi bagian yang ditandai detector → operator memindai ulang (maks 2 iterasi). Laporkan angka apa adanya, jangan manis-maniskan.
 4. Bila ZeroGPT terhalang captcha atau operator tidak sempat: kolom ZeroGPT diisi `MENUNGGU OPERATOR`. Artikel tidak boleh dinyatakan final sebelum angka masuk.
-5. **Serah terima ke operator:** setiap kali agent selesai (Tahap 4 lulus dan payload siap, atau semua draft selesai), laporan akhir WAJIB diakhiri blok `TUGAS OPERATOR` berisi langkah bernomor yang bisa langsung dijalankan manusia: (a) buka zerogpt.com, (b) tempel isi `payload-zerogpt.txt` per bagian (tunjukkan jalur berkasnya), (c) klik "Detect Text", (d) laporkan verdict + AI % per bagian ke agent. Skrip `siap-zerogpt.py` mencetak blok ini otomatis — salin atau ikuti formatnya. Operator tidak perlu membaca AGENT.md untuk tahu harus apa.
-6. Catatan plagiarisme: artikel hasil pipeline ini adalah parafrase utuh (bukan salin-tempel), jadi risiko duplikasi rendah by construction; klaim "lolos plagiarism checker" hanya boleh ditulis bila operator menjalankan cek manual dan melaporkan hasilnya.
+
+### B. JustDone Plagiarism (plagiarisme)
+1. **Agent:** setelah gerbang Tahap 4 lulus 0 FAIL, jalankan `python3 -I -X utf8 alat/siap-plagiat.py "<artikel Humanized>" ["<berkas lain>" ...]`. Skrip memakai pembersih yang sama dengan `siap-zerogpt.py` (strip HTML, buang blok editor/boilerplate, pecah maksimal 15.000 karakter per bagian) dan menyimpan `payload-plagiat.txt` di folder artikel. Satu folder memakai satu payload; untuk beberapa artikel dalam satu bulan, jalankan sekaligus dengan beberapa berkas.
+2. **Operator:** buka https://justdone.com/plagiarism-checker dan masuk dengan akun JustDone; tempel atau unggah isi payload per bagian; jalankan cek plagiarisme; catat persentase dan sumber yang ditandai.
+3. **Operator melapor:** persentase + jumlah dan URL sumber yang ditandai per bagian, contoh "Plagiarisme 0%." atau "Plagiarisme 4%, 2 sumber: https://...". Agent mencatatnya apa adanya di blok laporan `Plagiarisme:` (bukan di ledger).
+4. Bila ada bagian yang ditandai: tulis ulang bagian itu saja (jangan rombak seluruh artikel), jalankan ulang gerbang, lalu minta operator memindai ulang (maks 2 iterasi).
+5. Bila belum dipindai: blok laporan diisi `Plagiarisme: MENUNGGU OPERATOR`. Artikel belum final. Klaim "lolos plagiarism checker" hanya boleh ditulis bila hasil JustDone sudah dilaporkan operator. Gerbang kualitas tetap menangkap salinan antar artikel di repo ini, bukan di internet.
+
+**Serah terima ke operator:** setiap kali agent selesai (Tahap 4 lulus dan payload siap, atau semua draft selesai), laporan akhir WAJIB diakhiri blok `TUGAS OPERATOR` berisi langkah bernomor yang bisa langsung dijalankan manusia. ZeroGPT: (a) buka zerogpt.com, (b) tempel isi `payload-zerogpt.txt` per bagian (tunjukkan jalur berkasnya), (c) klik "Detect Text", (d) laporkan verdict + AI % per bagian ke agent. Plagiarisme: (a) buka justdone.com/plagiarism-checker, (b) tempel atau unggah `payload-plagiat.txt` per bagian, (c) jalankan cek plagiarisme, (d) laporkan persentase + sumber yang ditandai. Kedua skrip mencetak blok ini otomatis — salin atau ikuti formatnya. Operator tidak perlu membaca AGENT.md untuk tahu harus apa.
 
 ## 7. Laporan Per Klien (BUKAN di file ini)
 
@@ -231,7 +241,7 @@ Aturan ledger: kolom Hash wajib 16 karakter hex agar baris terbaca. Jangan mengu
 - Temuan audit draft mentah: <daftar FAIL/WARN yang diperbaiki>
 - Cek larangan: em dash <n>, cliché <n>, "Anda" salah kapital <n>, staccato <n>
 - ZeroGPT: <verdict>, AI <x>% (<n> karakter; bagian 1/2 bila dipecah)
-- Plagiarisme: belum dicek manual / <hasil dari operator>
+- Plagiarisme: MENUNGGU OPERATOR / JustDone <x>% mirip, <n> sumber ditandai (<URL>)
 - Catatan/risiko: <hal yang perlu diketahui operator>
 ```
 
@@ -262,15 +272,15 @@ Langkah:
 2. **Baca `CLIENT.md`** folder itu untuk mengisi semua `{client_*}`. Tidak ada atau ada field kosong → berhenti dan minta operator melengkapi (jangan mengarang data klien).
 3. **Cari folder bulan**: di `klien/<Klien>/artikel/`, ambil folder yang namanya berakhiran nama bulan (mis. "2026 November"). Bila ada beberapa tahun, pakai tahun terbaru dan sebutkan di laporan.
 4. **Jalankan Gerbang Status** (Section 4) pada folder bulan itu. Proses hanya draft berstatus `BARU` (audit penuh) dan `LANJUTKAN` (hanya tahap yang masih `-`). `SELESAI`, `MENUNGGU`, `BERUBAH`, `TANPA-CATATAN`, dan `RUSAK` tidak disentuh dan dilaporkan apa adanya. Tidak ada draft yang diproses → lapor, selesai.
-5. **Baca `aturan/INTI.md`** (ringkasan satu halaman; `aturan/kerja-tanpa-skill.md` bagian yang dibutuhkan saja, pustaka di Section 9 hanya bila aturan itu kurup atau diminta), lalu jalankan Pipeline Section 4: audit semua draf → ZeroGPT draf (Tahap 2b, operator memindai, agent berhenti dan lapor) → setelah skor masuk: draf di bawah 10% lewati humanize (perbaiki temuan audit, gerbang dengan `--tanpa-humanize`), draf 10% atau lebih humanize penuh lalu ZeroGPT final. Draft asli dilarang ditimpa; hasil disimpan sebagai `<nama> - Humanized.txt`.
+5. **Baca `aturan/INTI.md`** (ringkasan satu halaman; `aturan/kerja-tanpa-skill.md` bagian yang dibutuhkan saja, pustaka di Section 9 hanya bila aturan itu kurup atau diminta), lalu jalankan Pipeline Section 4: audit semua draf → ZeroGPT draf (Tahap 2b, operator memindai, agent berhenti dan lapor) → setelah skor masuk: draf di bawah 10% lewati humanize (perbaiki temuan audit, gerbang dengan `--tanpa-humanize`), draf 10% atau lebih humanize penuh lalu ZeroGPT final; setelah gerbang 0 FAIL, siapkan juga payload JustDone Plagiarisme untuk operator (berhenti menunggu laporan). Draft asli dilarang ditimpa; hasil disimpan sebagai `<nama> - Humanized.txt`.
 6. **Tulis laporan** ke `LAPORAN.md` folder bulan itu (format Section 7), bukan ke AGENT.md.
 7. **Gerbang kualitas** per artikel sebelum klaim final: `python3 -I -X utf8 alat/cek-artikel.py "<artikel>"`. Perbaiki semua bagian FAIL sekaligus dalam satu edit, jalankan ulang. Maksimal 2 putaran; masih FAIL: berhenti dan lapor sisa FAIL ke operator. Ejaan dicek sekali di gerbang ini (lihat WARN), bukan saat menulis.
-8. **Laporan akhir ke operator**: tabel status setiap draft (termasuk yang dilewati dan alasannya), tabel ringkas artikel yang diproses (kata, keyword, ZeroGPT), temuan yang butuh keputusan, status plagiarisme (belum dicek manual kecuali operator melaporkan), dan diakhiri blok **TUGAS OPERATOR** (Section 6 butir 5) bila masih ada payload yang belum dipindai.
+8. **Laporan akhir ke operator**: tabel status setiap draft (termasuk yang dilewati dan alasannya), tabel ringkas artikel yang diproses (kata, keyword, ZeroGPT), temuan yang butuh keputusan, status plagiarisme (hasil JustDone dari operator atau `MENUNGGU OPERATOR`), dan diakhiri blok **TUGAS OPERATOR** (Section 6) bila masih ada payload yang belum dipindai.
 
 Variasi opsional (operator menambahkan di akhir perintah; daftar sama di `PROMPT PINTASAN.md`):
 - `Hanya audit, jangan humanize.` — audit saja, keluarkan temuan, jangan tulis ulang.
 - `Hanya file <nama>.` — kerjakan hanya draft yang disebut; boleh beberapa sekaligus dipisah koma (`Hanya file A, B, C.`; dengan atau tanpa `.txt`). Draft lain dilewati dan dilaporkan sebagai "dilewati: dipilih operator". Nama tidak cocok dengan draft mana pun → tanya operator, jangan menebak.
-- `Lewati ZeroGPT.` — jangan siapkan payload ZeroGPT; semua draf langsung humanize penuh + gerbang, kolom ZeroGPT dibiarkan `-`.
+- `Lewati ZeroGPT.` — jangan siapkan payload ZeroGPT; semua draf langsung humanize penuh + gerbang, kolom ZeroGPT dibiarkan `-`. Pemeriksaan plagiarisme JustDone tetap berjalan.
 
 Cara memanggil: command `/artikel <nama perusahaan> <bulan> [tahun]`, atau prompt biasa untuk agent apa pun. Sumber command ada di `perintah/artikel.md` dan dipasang per komputer dengan `alat/pasang-perintah.py` (TRAE, ZCode, Claude Code). Panduan lengkap, penjelasan isi perintah, dan prompt cadangan ada di `PROMPT PINTASAN.md` (ROOT).
 

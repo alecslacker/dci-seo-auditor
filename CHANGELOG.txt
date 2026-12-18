@@ -8,6 +8,24 @@ Bukan laporan artikel klien. Laporan artikel ada di klien/<Klien>/artikel/<YYYY 
 Format: versi terbaru di atas. Tiap entri dikelompokkan Ditambahkan, Diubah, Dihapus, Belum teruji.
 
 
+[0.19.0] - 2026-11-23
+----------------------
+Ditambahkan
+- Pemeriksaan plagiarisme lewat JustDone Plagiarism, dikerjakan operator (manusia) seperti ZeroGPT.
+  JustDone dihapus dari protokol pada versi awal karena hasilnya di balik langganan; operator
+  sekarang memakai akun JustDone, jadi alurnya dipasang kembali khusus untuk plagiarisme (deteksi AI
+  tetap ZeroGPT).
+- alat/siap-plagiat.py: menyiapkan payload-plagiat.txt (pembersih yang sama dengan siap-zerogpt.py:
+  tanpa HTML/shortcode, maks 15.000 karakter per bagian) dan mencetak blok TUGAS OPERATOR berisi
+  langkah https://justdone.com/plagiarism-checker serta format laporan.
+- cek-artikel.py tidak berubah. Gerbang kualitas tetap menangkap salinan antar artikel di repo
+  (3 rangkaian 8 kata); pemeriksaan ke internet kini lewat operator di JustDone.
+- cek-status.py: "payload-plagiat" masuk ABAIKAN agar tidak terbaca sebagai draft.
+- AGENT.md (Section 1, 2, 4 Tahap 5, 6, 7, 10), aturan/INTI.md, perintah/artikel.md (5b),
+  PROMPT PINTASAN.md, README.md, dan bantuan menu: alur JustDone Plagiarism. Format LAPORAN:
+  "- Plagiarisme: MENUNGGU OPERATOR / JustDone <x>% mirip, <n> sumber ditandai (<URL>)".
+- uji-tools.py: 196 menjadi 206 uji (9 uji siap-plagiat.py termasuk cek-status, 1 uji INTI).
+
 [0.18.2] - 2026-11-23
 ----------------------
 Ditambahkan

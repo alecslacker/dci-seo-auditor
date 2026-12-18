@@ -13,8 +13,8 @@ import sys
 from pathlib import Path
 
 SUFFIX = " - Humanized"
-# Berkas pendamping, bukan draft: hasil akhir, berkas meta, dan payload ZeroGPT (AGENT.md Section 6).
-ABAIKAN = (SUFFIX, " - Meta", "payload-zerogpt", "kalimat-ai")
+# Berkas pendamping, bukan draft: hasil akhir, berkas meta, dan payload operator (AGENT.md Section 6).
+ABAIKAN = (SUFFIX, " - Meta", "payload-zerogpt", "payload-plagiat", "kalimat-ai")
 
 
 def sidik(path):

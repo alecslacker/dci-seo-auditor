@@ -111,7 +111,7 @@ Isi `perintah/artikel.md` bisa berubah di versi baru. Jalankan ulang pemasang un
 
 1. Agent mencari folder perusahaan di `klien/` dan membaca `CLIENT.md`-nya.
 2. Mencari folder bulan di `artikel/`, lalu menjalankan Gerbang Status pada semua draft.
-3. Hanya draft `BARU` dan `LANJUTKAN` yang dikerjakan: audit, lalu payload ZeroGPT draf untuk operator (agent berhenti menunggu skor). Setelah skor masuk: draf di bawah 10% hanya diperbaiki temuan auditnya, draf 10% atau lebih di-humanize; lalu gerbang kualitas, dan ZeroGPT final untuk yang di-humanize.
+3. Hanya draft `BARU` dan `LANJUTKAN` yang dikerjakan: audit, lalu payload ZeroGPT draf untuk operator (agent berhenti menunggu skor). Setelah skor masuk: draf di bawah 10% hanya diperbaiki temuan auditnya, draf 10% atau lebih di-humanize; lalu gerbang kualitas, ZeroGPT final untuk yang di-humanize, dan payload JustDone Plagiarisme untuk operator setelah gerbang lulus 0 FAIL.
 4. Hasil: `<judul> - Humanized.txt` per artikel, serta ledger dan laporan di `LAPORAN.md` folder bulan itu.
 5. Laporan ringkas di chat, termasuk draft yang dilewati beserta alasannya.
 
@@ -137,6 +137,7 @@ Untuk memaksa audit ulang, tulis di akhir perintah: `Audit ulang [nama draft], a
 - Draft mentah `.txt` ada di `klien/<Klien>/artikel/<tahun bulan>/`.
 - Alur ZeroGPT (semua klien): agent audit draf lalu menyiapkan payload ZeroGPT dari DRAF dan berhenti. Operator memindai dan melapor. Draf di bawah 10% AI melewati humanize (hanya temuan audit diperbaiki); draf 10% atau lebih di-humanize penuh, lalu dipindai ulang.
 - ZeroGPT dikerjakan operator (manusia), bukan agent. Agent menyiapkan `payload-zerogpt.txt` lewat `alat/siap-zerogpt.py`; bila belum dipindai, kolom ZeroGPT diisi `MENUNGGU OPERATOR` (lihat AGENT.md Section 6).
+- Plagiarisme dicek operator dengan JustDone Plagiarism. Setelah gerbang lulus 0 FAIL, agent menyiapkan `payload-plagiat.txt` lewat `alat/siap-plagiat.py`; sebelum operator melapor, blok laporan diisi `Plagiarisme: MENUNGGU OPERATOR` (lihat AGENT.md Section 6).
 
 ## Variasi opsional (tambahkan di akhir perintah)
 
